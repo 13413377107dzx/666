@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>激活密钥获取系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #1a1a2e, #16213e);
+            color: #e0e0e0;
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+        .card {
+            background: rgba(22, 33, 62, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 36px 32px;
+            border-radius: 16px;
+            border: 1px solid rgba(116, 185, 255, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .logo .icon {
+            display: inline-block;
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            border-radius: 14px;
+            line-height: 52px;
+            font-size: 26px;
+            margin-bottom: 14px;
+        }
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #74b9ff;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #7f8fa6;
+            margin-top: 6px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #a4b0be;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+        label .required {
+            color: #e17055;
+            margin-left: 2px;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1.5px solid #2c3e63;
+            background: #0d1b2a;
+            color: #e0e0e0;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        input:focus {
+            border-color: #74b9ff;
+            box-shadow: 0 0 0 3px rgba(116, 185, 255, 0.1);
+        }
+        input::placeholder {
+            color: #4a5568;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0984e3, #0077cc);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+            margin-top: 4px;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #0a8ff0, #0088dd);
+            box-shadow: 0 6px 20px rgba(9, 132, 227, 0.35);
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result {
+            margin-top: 24px;
+            padding: 16px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-align: center;
+            line-height: 1.6;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result.success {
+            display: block;
+            background: rgba(0, 184, 148, 0.12);
+            border: 1px solid rgba(0, 184, 148, 0.3);
+            color: #00e6b3;
+        }
+        .result.success .key-box {
+            display: inline-block;
+            background: rgba(0, 184, 148, 0.18);
+            border: 1px solid rgba(0, 230, 179, 0.4);
+            padding: 6px 18px;
+            border-radius: 6px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-top: 8px;
+            font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+        }
+        .result.error {
+            display: block;
+            background: rgba(225, 112, 85, 0.12);
+            border: 1px solid rgba(225, 112, 85, 0.3);
+            color: #ff8c70;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #4a5568;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="logo">
+            <div class="icon">🔐</div>
+            <h2>激活密钥获取系统</h2>
+            <div class="subtitle">输入设备码和密文以获取激活密钥</div>
+        </div>
+        <div class="form-group">
+            <label>设备码<span class="required">*</span></label>
+            <input type="text" id="deviceCode" placeholder="请输入纯数字设备码" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label>激活密文<span class="required">*</span></label>
+            <input type="text" id="cipherText" placeholder="请粘贴密文" autocomplete="off">
+        </div>
+        <button onclick="handleActivate()">查询密钥</button>
+        <div id="resultBox" class="result"></div>
+    </div>
+    <div class="footer">每条密文仅可使用一次</div>
+</div>
+
+<script>
+// 密文列表
+const CIPHER_LIST = [
+    "5sG9kP2vR7qD","mT4N6bF8xJ2w","Q7dZ3rS9cH5j","aK2W8pV5nY7g","B9tM3hL6qD4z",
+    "fR7C2jN5sG8x","X4kP9vT2bH6m","J6dS3wY7nF5r","zN2G8qK5cB9t","hV7M4jD6pW3s",
+    "D3bF9rX2kT7n","sY5L8cJ4zP6m","N7pW2hG9dR5k","tC4K6vB8jZ2q","gJ9S3nM5xH7w",
+    "W2rD8qY5bF6c","P5zT7kN2sG9h","L8mB4dV6jR3x","cR3H9pS2wK7n","vF6Y2gJ8tD5q",
+    "7bQr2sN9kG5w","2mDf8Vj3X7cP","9nKt5Sg7B2zJ","4hWy6Cp2R9mF","6jTg3Nx8D5sV",
+    "Z5rP9bL2kM7c","G8wJ4nH6qT3d","S2kF7zR5mB9y","M6cD3tV8pN2g","H9qY5jW2sK7x",
+    "d7Bw5nT9sC2j","kF3xZ7mR2hN6p","rT8gD2bP5wS9j","nY5V7cJ3kG8z","bW2sH9dM6qF4t",
+    "pC7jN3zY5vB8k","tG9mS2rK6wD5h","fD4zV8nJ2cP7q","wN6hB3tY5kR9g","jR2pM7cF8sV5n",
+    "K5dY9gT2bW7x","V3sN8jP5zC9m","F7qB2hD6kY5t","R9nW5cG2vJ7s","Y2kM6tP9dF3z",
+    "C6hT3rV7nB2g","T8pF2zN5jW7d","B5vS9kG3mR6q","N2dJ7wY5hC8t","M9sR3bT6pK5g",
+    "G3jY8nF2dV7k","S5hD9zB7tN2w","R7kC2mW5jP6n","J2tV6sG9dY3b","D8nP3cR7kF5z",
+    "W5bT9jS2vM7g","Z7sK2dN5hR8p","P3gY8vB2tC6j","L6nF2kM7zD9s","H2cR9pT5wG7j",
+    "q9Vh3mF7sD2k","x2Nt5jG9bR7p","8sPk3vY7mD2c","3jBt6nW9rG5z","5zVm2hK8pS7d",
+    "9cRj7tN2wF5g","2tGp5bZ8sM7k","7nWy3dK9jC2v","4bPs6rT9mG2x","6kDv2nS7hB9t",
+    "8mFz5cR9jW2p","3sJh7vM2dN5k","5rTb2gK8zP7n","9vYk3sF7mD2b","2dCp5tN8rG7j",
+    "7gBw3jS9vM2k","4nKr6zT9hF2p","6tVm2sD7bN5g","8zPh5cK9jR2d","3bSn7mW2vG5k",
+    "5kGt2dF8zP7n","9jDv3rY7mB2s","2sNp5hT8cR7k","7mRz3bK9jV2d","4vFk6nS9tG2p",
+    "6dBt2gM7zN5k","8rYh5sK9jP2v","3nGc7tW2dF5k","5pKv2jD8bR7s","9sBm3zF7nT2g",
+    "2tVp5rN8dG7k","7dFw3sK9jM2b","4gRk6vT9hN2p","6mSn2bD7zF5k","8jYc5rK9tP2d",
+    "3vBt7nW2sG5k","5zNm2dF8jR7s","9kPr3tY7bV2g","2bDp5sN8rK7j","7sGz3mK9vF2d",
+    "4nVt6jS9hB2p","6rFm2kD7zN5g","8dTh5bK9sP2v","3kRc7vW2jF5n","5jBs2nG8tD7k",
+    "9vNp3dF7mR2s","2sKr5gT8bP7j","7mDz3jB9vS2k","4bFt6rN9hG2p","6tPk2sM7dV5n",
+    "8zRv5cK9jB2d"
+];
+
+// localStorage 管理已使用密文
+function getUsedList() {
+    try {
+        return JSON.parse(localStorage.getItem('activate_used') || '[]');
+    } catch(e) {
+        return [];
+    }
+}
+function saveUsedList(list) {
+    localStorage.setItem('activate_used', JSON.stringify(list));
+}
+
+function showResult(type, message) {
+    var box = document.getElementById('resultBox');
+    box.className = 'result ' + type;
+    box.innerHTML = message;
+    box.style.display = 'block';
+}
+
+function handleActivate() {
+    var code = document.getElementById('deviceCode').value.trim();
+    var cipher = document.getElementById('cipherText').value.trim();
+
+    if (!code || !/^\d+$/.test(code)) {
+        showResult('error', '请输入有效的数字设备码');
+        return;
+    }
+    if (!cipher) {
+        showResult('error', '请输入激活密文');
+        return;
+    }
+    if (CIPHER_LIST.indexOf(cipher) === -1) {
+        showResult('error', '密文不存在，请核对');
+        return;
+    }
+
+    var used = getUsedList();
+    if (used.indexOf(cipher) !== -1) {
+        showResult('error', '该密文已被使用，不可重复激活');
+        return;
+    }
+
+    // 计算公式：设备码 * 994847 + 778635，取前6位
+    var raw = BigInt(code) * 994847n + 778635n;
+    var key = raw.toString().slice(0, 6);
+
+    used.push(cipher);
+    saveUsedList(used);
+
+    showResult('success', '✅ 激活成功！<br>6位密钥：<div class="key-box">' + key + '</div>');
+}
+
+// 回车键支持
+document.getElementById('cipherText').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleActivate();
+});
+document.getElementById('deviceCode').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('cipherText').focus();
+});
+</script>
+</body>
+</html>
